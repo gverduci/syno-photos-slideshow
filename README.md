@@ -86,22 +86,28 @@ You can also check out [the Next.js GitHub repository](https://github.com/vercel
   ```
 
 ### Phase 4: Prepare the Synology NAS to Host the Application
-1. Create a Shared Folder on the Synology NAS.
-2. Copy this project (excluding the `node_modules` folder) to the Shared Folder.
-3. Use SSH to connect to the Synology NAS.
-4. Install dependencies:
+Thanks to Next.js `standalone` mode, you don't need to run `npm i` or `npm run build` on the Synology NAS (saving RAM and preventing out-of-memory errors).
+
+1. **Build locally on your PC:**
    ```bash
-   npm i
+   npm run build
    ```
-5. Start the application:
+   *(A `postbuild` script automatically copies `.next/static` and `public/` into `.next/standalone/`).
+2. Copy `.env` into `.next/standalone/`:
    ```bash
-   npm start
+   cp .env .next/standalone/
    ```
-6. Create a Virtual Host (Port-Based, e.g., HTTPS on port `8001`) using the Web Station app.
-7. Create a Reverse Proxy (Control Panel → Login Portal → Advanced):
+3. Copy the entire prepared content of `.next/standalone/` to the Shared Folder on the NAS (e.g. via SMB, scp or File Station).
+4. Use SSH to connect to the Synology NAS into the deployed folder.
+5. Test running the application (no `npm i` required):
+   ```bash
+   node server.js
+   ```
+5. Create a Virtual Host (Port-Based, e.g., HTTPS on port `8001`) using the Web Station app.
+6. Create a Reverse Proxy (Control Panel → Login Portal → Advanced):
    - **Source**: `mynas.i234.me` (port `8001`)
    - **Destination**: `localhost` (port `3000`)
-8. Test the application using the URL (e.g., `https://mynas.i234.me:8001`).
+7. Test the application using the URL (e.g., `https://mynas.i234.me:8001`).
 
 ### Phase 5: Stop Node.js
 1. Find the PID of the service using:
@@ -130,11 +136,11 @@ You can also check out [the Next.js GitHub repository](https://github.com/vercel
 ### Phase 7: Create a Daemon for the App
 1. Start the app with PM2:
    ```bash
-   sudo pm2 start npm --name "syno-photo-slideshow" -- start
+   pm2 start server.js --name "syno-photo-slideshow"
    ```
 2. Save the PM2 process list:
    ```bash
-   sudo pm2 save
+   pm2 save
    ```
 
 ### Phase 8: Manage the App with PM2

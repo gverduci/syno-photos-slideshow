@@ -43,7 +43,7 @@ export const MediaPlayer = ({ nextIndex }: Props) => {
           setIsPlaying(false);
         }
       } catch (error) {
-        logger.error('Failed to fetch media info from OpenHab:', error);
+        logger.error({ error }, 'Failed to fetch media info from OpenHab');
         setMediaInfo(null);
         setIsPlaying(false);
       }

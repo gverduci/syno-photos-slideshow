@@ -19,6 +19,7 @@ const config: Config = {
     '!src/**/__tests__/**',
   ],
   coveragePathIgnorePatterns: ['/node_modules/', '.next/'],
+  modulePathIgnorePatterns: ['<rootDir>/.next/'],
 }
 
 export default createJestConfig(config)

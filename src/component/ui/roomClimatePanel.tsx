@@ -20,7 +20,7 @@ export const RoomClimatePanel = () => {
         const data = await response.json();
         setRooms(data.rooms || []);
       } catch (error) {
-        logger.error('Failed to fetch room data:', error);
+        logger.error({ error }, 'Failed to fetch room data');
         setRooms([]);
       } finally {
         setIsLoading(false);
