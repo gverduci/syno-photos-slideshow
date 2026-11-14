@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
-    "postbuild": "cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/ 2>/dev/null || true",
+    "postbuild": "cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/ 2>/dev/null; echo '\nCopy the content of .next/standalone on the Synology NAS\n'",
     "start": "next start",
     "lint": "next lint",
     "clean": "rm -rf .next/cache/fetch-cache",
