@@ -105,7 +105,8 @@ Questo documento riassume le modifiche e le ottimizzazioni identificate per rend
 
 ## 4. Ottimizzazione delle Chiamate al Synology NAS
 
-### [ ] Task 4.1: Scaglionamento (batching) delle query multi-anno
+### [x] Task 4.1: Scaglionamento (batching) delle query multi-anno
+- **Stato:** Completato
 - **File impattati:** `src/actions/photos.action.ts` (funzione `photosSamePeriod`)
 - **Problema:** Attualmente viene generata una richiesta per ogni anno (`startYear` fino a `currentYear`) tutte contemporaneamente con `Promise.allSettled`. Se sono presenti 15-20 anni di foto, partono 15-20 richieste simultanee a Synology Photos, sovraccaricando il database del NAS ad ogni revalidation.
 - **Intervento:**

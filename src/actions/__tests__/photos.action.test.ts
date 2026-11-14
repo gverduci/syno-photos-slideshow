@@ -278,6 +278,78 @@ describe('photos.action.ts', () => {
       // Per year, should limit to ~10 items (getMultipleRandom behavior)
       expect(photos.length).toBeLessThanOrEqual(100) // 1 year * max 10, but shuffled
     })
+
+    it('should process multi-year queries in batches according to batchSize', async () => {
+      const getConfigMock = require('@/utils/config').getConfig as jest.Mock
+      const filterItemsWithThumbsMock = synologyApi.filterItemsWithThumbs as jest.Mock
+
+      getConfigMock.mockReturnValue(mockConfig)
+
+      let currentConcurrentCalls = 0
+      let maxConcurrentCalls = 0
+      filterItemsWithThumbsMock.mockImplementation(async () => {
+        currentConcurrentCalls++
+        maxConcurrentCalls = Math.max(maxConcurrentCalls, currentConcurrentCalls)
+        await Promise.resolve()
+        currentConcurrentCalls--
+        return mockItems
+      })
+
+      // Query from 2018 to 2024 (7 years) with batchSize = 3
+      await photosSamePeriod('token123', 'sid456', 7, 2018, 0, 3, 0)
+
+      expect(filterItemsWithThumbsMock).toHaveBeenCalledTimes(7)
+      expect(maxConcurrentCalls).toBeLessThanOrEqual(3)
+    })
+
+    it('should query only the specified indexed years array instead of all intermediate years', async () => {
+      const getConfigMock = require('@/utils/config').getConfig as jest.Mock
+      const filterItemsWithThumbsMock = synologyApi.filterItemsWithThumbs as jest.Mock
+
+      getConfigMock.mockReturnValue(mockConfig)
+      filterItemsWithThumbsMock.mockResolvedValue(mockItems)
+
+      // Only 3 non-consecutive years: 2010, 2015, 2020
+      await photosSamePeriod('token123', 'sid456', 7, [2010, 2015, 2020], 0, 3, 0)
+
+      expect(filterItemsWithThumbsMock).toHaveBeenCalledTimes(3)
+      const queriedFromTimestamps = filterItemsWithThumbsMock.mock.calls.map((call) => call[0])
+      const queriedYears = queriedFromTimestamps.map(
+        (ts: number) => new Date((ts + 7 * 24 * 3600) * 1000).getFullYear()
+      )
+      expect(queriedYears).toEqual([2010, 2015, 2020])
+    })
+
+    it('should apply delay between batches when batchDelayMs is specified', async () => {
+      const getConfigMock = require('@/utils/config').getConfig as jest.Mock
+      const filterItemsWithThumbsMock = synologyApi.filterItemsWithThumbs as jest.Mock
+
+      getConfigMock.mockReturnValue(mockConfig)
+      filterItemsWithThumbsMock.mockResolvedValue(mockItems)
+
+      const setTimeoutSpy = jest.spyOn(global, 'setTimeout')
+
+      const promise = photosSamePeriod('token123', 'sid456', 7, [2021, 2022, 2023, 2024], 0, 2, 100)
+
+      await jest.advanceTimersByTimeAsync(100)
+      const photos = await promise
+
+      expect(photos).toBeInstanceOf(Array)
+      expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 100)
+      setTimeoutSpy.mockRestore()
+    })
+
+    it('should return empty array if no valid years are provided', async () => {
+      const getConfigMock = require('@/utils/config').getConfig as jest.Mock
+      const filterItemsWithThumbsMock = synologyApi.filterItemsWithThumbs as jest.Mock
+
+      getConfigMock.mockReturnValue(mockConfig)
+
+      // Future year > 2024
+      const photos = await photosSamePeriod('token123', 'sid456', 7, [2030], 0)
+      expect(photos).toEqual([])
+      expect(filterItemsWithThumbsMock).not.toHaveBeenCalled()
+    })
   })
 
   describe('photosSharedAlbum', () => {
@@ -503,7 +575,24 @@ describe('photos.action.ts', () => {
 
       expect(photos).toBeInstanceOf(Array)
       expect(getFiltersMock).toHaveBeenCalled()
-      expect(filterItemsWithThumbsMock).toHaveBeenCalled()
+      // mockFilters has time: 2021, 2022, 2023 -> 3 indexed years
+      expect(filterItemsWithThumbsMock).toHaveBeenCalledTimes(3)
+    })
+
+    it('should fallback to current year if filters has empty time array', async () => {
+      const getConfigMock = require('@/utils/config').getConfig as jest.Mock
+      const getFiltersMock = synologyApi.getFilters as jest.Mock
+      const filterItemsWithThumbsMock = synologyApi.filterItemsWithThumbs as jest.Mock
+
+      getConfigMock.mockReturnValue(mockConfig)
+      getFiltersMock.mockResolvedValue({ success: true, data: { time: [] } })
+      filterItemsWithThumbsMock.mockResolvedValue(mockItems)
+
+      const photos = await getPhotos('token123', 'sid456')
+
+      expect(photos).toBeInstanceOf(Array)
+      expect(getFiltersMock).toHaveBeenCalled()
+      expect(filterItemsWithThumbsMock).toHaveBeenCalledTimes(1)
     })
 
     it('should handle errors gracefully and return empty array', async () => {
