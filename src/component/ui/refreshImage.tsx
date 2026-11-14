@@ -1,41 +1,95 @@
 "use client";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { unstable_ViewTransition as ViewTransition } from "react"
 import logger from "@/utils/loggerBrowser";
 
 const cx = (...classes: (string | undefined | null | false)[]): string => {
   return classes.filter(Boolean).join(' ')
 }
+
+export const DEFAULT_PRELOAD_LEAD_TIME_MS = 7000;
+
 type Props = {
     nextIndex: number,
-    src: string
+    src: string,
+    nextSrc?: string,
+    preloadLeadTimeMs?: number,
   };
 
-export const RefreshImage = ({nextIndex, src}: Props) => { 
+export const RefreshImage = ({
+  nextIndex,
+  src,
+  nextSrc,
+  preloadLeadTimeMs = DEFAULT_PRELOAD_LEAD_TIME_MS,
+}: Props) => { 
     const router = useRouter();
+    const routerRef = useRef(router);
+    routerRef.current = router;
+
     const [hasError, setHasError] = useState(false);
+    const [isPreloaded, setIsPreloaded] = useState(false);
+    const preloadedRef = useRef(false);
 
     useEffect(() => {
       setHasError(false);
+      setIsPreloaded(false);
+      preloadedRef.current = false;
     }, [src]);
 
+    // Slide transition timer
     useEffect(() => {
+        const slideshowTiming = parseInt(process.env.slideshowTiming || "20000", 10);
+
         if (hasError) {
           // If image failed to load, advance to next image after 2 seconds
           const errorTimeout = setTimeout(() => {
-            router.push(`/slideshow/${nextIndex}`);
+            routerRef.current.push(`/slideshow/${nextIndex}`);
           }, 2000);
           return () => clearTimeout(errorTimeout);
         }
 
-        // push the new url to the router after X second
+        // push the new url to the router after slideshowTiming seconds
         const timeoutId = setTimeout(() => {
-            router.push(`/slideshow/${nextIndex}`)
-        }, parseInt(process.env.slideshowTiming || "20000", 10));
+            routerRef.current.push(`/slideshow/${nextIndex}`)
+        }, slideshowTiming);
+
         return () => clearTimeout(timeoutId);
-    }, [nextIndex, router, hasError]);
+    }, [nextIndex, hasError, src]);
+
+    // Preload next image 5-10 seconds before slide transition (or immediately on error)
+    useEffect(() => {
+        if (!nextSrc) return;
+
+        const slideshowTiming = parseInt(process.env.slideshowTiming || "20000", 10);
+
+        const preloadNextImage = () => {
+          if (!preloadedRef.current) {
+            preloadedRef.current = true;
+            if (typeof window !== "undefined" && typeof window.Image !== "undefined") {
+              const preloadImg = new window.Image();
+              preloadImg.src = nextSrc;
+            }
+            if (routerRef.current && typeof routerRef.current.prefetch === "function") {
+              routerRef.current.prefetch(`/slideshow/${nextIndex}`);
+            }
+            setIsPreloaded(true);
+          }
+        };
+
+        if (hasError) {
+          preloadNextImage();
+          return;
+        }
+
+        const preloadDelay = Math.max(0, slideshowTiming - preloadLeadTimeMs);
+        const preloadTimeout = setTimeout(() => {
+          preloadNextImage();
+        }, preloadDelay);
+
+        return () => clearTimeout(preloadTimeout);
+    }, [nextIndex, hasError, nextSrc, preloadLeadTimeMs, src]);
 
     const handleImageError = () => {
       if (!hasError) {
@@ -99,6 +153,9 @@ export const RefreshImage = ({nextIndex, src}: Props) => {
     return (
       <>
         <style>{style}</style>
+        {isPreloaded && nextSrc && (
+          <link rel="preload" as="image" href={nextSrc} data-testid="preload-link" />
+        )}
         {ViewTransition ? (
           <ViewTransition name="photo">
             <Image

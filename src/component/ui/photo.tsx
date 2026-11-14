@@ -20,10 +20,13 @@ export const Photo = async ({currentIndex, token, sid, photos}: Props) => {
     logger.info(`${currentIndex}/${photos.length} ${photos[currentIndex].name}`);
     const src = `/api/thumbnail?cache_key=${encodeURIComponent(photos[currentIndex].cache_key)}`;
     const nextIndex = currentIndex + 1 > photos.length -1 ? 0 : currentIndex + 1;
+    const nextSrc = photos[nextIndex]
+      ? `/api/thumbnail?cache_key=${encodeURIComponent(photos[nextIndex].cache_key)}`
+      : undefined;
     const datePhoto = photos[currentIndex].time * 1000;
     
     return <div className="relative h-screen">
-      <RefreshImage nextIndex={nextIndex} src={src}/>
+      <RefreshImage nextIndex={nextIndex} src={src} nextSrc={nextSrc}/>
       <MediaPlayer nextIndex={nextIndex} />
       <PhotoDate datePhoto={datePhoto} />
       <RoomClimatePanel />

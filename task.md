@@ -78,8 +78,9 @@ Questo documento riassume le modifiche e le ottimizzazioni identificate per rend
 
 ---
 
-### [ ] Task 3.2: Pre-caricamento (preload/prefetch) dell'immagine successiva
-- **File impattati:** Componente visualizzatore dello slideshow
+### [x] Task 3.2: Pre-caricamento (preload/prefetch) dell'immagine successiva
+- **Stato:** Completato
+- **File impattati:** `src/component/ui/photo.tsx`, `src/component/ui/refreshImage.tsx`, `src/component/ui/__tests__/refreshImage.test.tsx`
 - **Problema:** Attualmente il browser scarica l'immagine solo dopo che è scattato il cambio slide, generando una transizione lenta con schermo nero o visualizzazione dello skeleton.
 - **Intervento:**
   - 5-10 secondi prima dello scatto del timer, pre-caricare in background l'immagine successiva (es. tramite un oggetto `new Image().src = nextSrc` o link preload).
@@ -87,7 +88,8 @@ Questo documento riassume le modifiche e le ottimizzazioni identificate per rend
 
 ---
 
-### [ ] Task 3.3: Disattivazione ottimizzazione immagini Next.js per alleggerire la CPU
+### [x] Task 3.3: Disattivazione ottimizzazione immagini Next.js per alleggerire la CPU
+- **Stato:** Completato
 - **File impattati:** `next.config.mjs`
 - **Problema:** Di default Next.js fa transitare le immagini da `/_next/image`, rielaborandole con Sharp/Squoosh lato server. Questo impiega inutilmente la CPU del Synology NAS, quando Synology Photos fornisce già miniature ottimizzate (`size=xl`).
 - **Intervento:**
