@@ -316,6 +316,32 @@ describe('utils.ts - URL Builders and Helpers', () => {
       expect(url).not.toContain('passphrase=')
     })
 
+    it('should not include /mo/sharing in URL when passphraseSharedAlbum is not configured', () => {
+      const cacheKey = '123_1609459200'
+      const url = getItemThumbnailUrlByCacheKey(
+        cacheKey,
+        'token123',
+        'sid456',
+        mockConfig
+      )
+
+      expect(url).not.toContain('/mo/sharing')
+      expect(url).toContain('synology.test/photo/webapi/entry.cgi')
+    })
+
+    it('should include /mo/sharing in URL when passphraseSharedAlbum is configured', () => {
+      const cacheKey = '123_1609459200'
+      const url = getItemThumbnailUrlByCacheKey(
+        cacheKey,
+        'token123',
+        'sid456',
+        mockConfigWithSharedAlbum
+      )
+
+      expect(url).toContain('/mo/sharing/webapi/entry.cgi')
+      expect(url).toContain('passphrase=myalbumpass')
+    })
+
     it('should handle cache keys with large numbers', () => {
       const cacheKey = '999999999_1609459200'
       const url = getItemThumbnailUrlByCacheKey(

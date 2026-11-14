@@ -146,6 +146,7 @@ describe('photos.action.ts', () => {
     jest.clearAllMocks()
     jest.useFakeTimers()
     jest.setSystemTime(new Date('2024-01-15'))
+    globalThis.photos = undefined
   })
 
   afterEach(() => {
@@ -515,6 +516,64 @@ describe('photos.action.ts', () => {
       const photos = await getPhotos('token123', 'sid456')
 
       expect(photos).toEqual([])
+    })
+
+    it('should return in-memory fallback from globalThis.photos when fetch throws an error', async () => {
+      const cachedFallback: Photo[] = [
+        { cache_key: 'fallback_1', name: 'cached.jpg', time: 1600000000 },
+      ]
+      globalThis.photos = cachedFallback
+
+      const getConfigMock = require('@/utils/config').getConfig as jest.Mock
+      getConfigMock.mockImplementation(() => {
+        throw new Error('Network error during fetch')
+      })
+
+      const photos = await getPhotos('token123', 'sid456')
+
+      expect(photos).toEqual(cachedFallback)
+      expect(mockLogger.error).toHaveBeenCalled()
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('returning in-memory fallback')
+      )
+    })
+
+    it('should return in-memory fallback when fetch returns 0 photos', async () => {
+      const cachedFallback: Photo[] = [
+        { cache_key: 'fallback_2', name: 'cached2.jpg', time: 1600000000 },
+      ]
+      globalThis.photos = cachedFallback
+
+      const getConfigMock = require('@/utils/config').getConfig as jest.Mock
+      const getFiltersMock = synologyApi.getFilters as jest.Mock
+      const filterItemsWithThumbsMock = synologyApi.filterItemsWithThumbs as jest.Mock
+
+      getConfigMock.mockReturnValue(mockConfig)
+      getFiltersMock.mockResolvedValue(mockFilters)
+      filterItemsWithThumbsMock.mockResolvedValue({ data: { list: [] } })
+
+      const photos = await getPhotos('token123', 'sid456')
+
+      expect(photos).toEqual(cachedFallback)
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('using in-memory fallback')
+      )
+    })
+
+    it('should update globalThis.photos when fetch succeeds with photos', async () => {
+      const getConfigMock = require('@/utils/config').getConfig as jest.Mock
+      const getFiltersMock = synologyApi.getFilters as jest.Mock
+      const filterItemsWithThumbsMock = synologyApi.filterItemsWithThumbs as jest.Mock
+
+      getConfigMock.mockReturnValue(mockConfig)
+      getFiltersMock.mockResolvedValue(mockFilters)
+      filterItemsWithThumbsMock.mockResolvedValue(mockItems)
+
+      expect(globalThis.photos).toBeUndefined()
+      const photos = await getPhotos('token123', 'sid456')
+
+      expect(photos.length).toBeGreaterThan(0)
+      expect(globalThis.photos).toEqual(photos)
     })
 
     it('should log photo count on success', async () => {

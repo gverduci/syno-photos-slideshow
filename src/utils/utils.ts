@@ -109,9 +109,10 @@ export function getItemThumbnailUrlByCacheKey(
   config: AppConfig
 ): string {
   const id = cache_key.split("_")[0];
+  const addMoSharing = isSharedAlbum(config);
   const url = `${getCgiUrl(
     config,
-    true
+    addMoSharing
   )}?id=${id}&cache_key=${cache_key}&type=unit&size=xl&api=${api(
     "Thumbnail",
     config

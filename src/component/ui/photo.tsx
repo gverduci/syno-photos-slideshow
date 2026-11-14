@@ -9,16 +9,16 @@ import { RedirectToHome } from './redirectToHome';
 
 type Props = {
     currentIndex: number;
-    token: string;
-    sid: string;
+    token?: string;
+    sid?: string;
     photos: PhotoType[]
   };
 
 export const Photo = async ({currentIndex, token, sid, photos}: Props) => {
   const logger = getLogger();
-  if (photos.length > 0 && currentIndex <= photos.length - 1 && token && sid){
+  if (photos.length > 0 && currentIndex <= photos.length - 1){
     logger.info(`${currentIndex}/${photos.length} ${photos[currentIndex].name}`);
-    const src = `/api/thumbnail?cache_key=${encodeURIComponent(photos[currentIndex].cache_key)}&token=${encodeURIComponent(token)}&sid=${encodeURIComponent(sid)}`;
+    const src = `/api/thumbnail?cache_key=${encodeURIComponent(photos[currentIndex].cache_key)}`;
     const nextIndex = currentIndex + 1 > photos.length -1 ? 0 : currentIndex + 1;
     const datePhoto = photos[currentIndex].time * 1000;
     

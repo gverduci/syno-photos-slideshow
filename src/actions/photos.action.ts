@@ -97,7 +97,7 @@ export async function photosSharedAlbum(
 }
 
 export async function revalidatePhotos(){
-  await revalidateTag("photos");
+  await (revalidateTag as unknown as (tag: string) => Promise<void> | void)("photos");
 }
 
 export async function getPhotos(token: string, sid: string): Promise<Photo[]> {
@@ -118,11 +118,27 @@ export async function getPhotos(token: string, sid: string): Promise<Photo[]> {
         config.slideShow.minStars
       );
     }
-    getLogger().info(`#${photos.length}`);
+    if (photos.length > 0) {
+      globalThis.photos = photos;
+      getLogger().info(`#${photos.length}`);
+    } else if (globalThis.photos && globalThis.photos.length > 0) {
+      getLogger().warn(
+        `Fetched 0 photos; using in-memory fallback (${globalThis.photos.length} photos)`
+      );
+      return globalThis.photos;
+    } else {
+      getLogger().info(`#0`);
+    }
   } catch (error) {
     const digest = error instanceof Error && 'digest' in error ? error.digest : 'N/A';
     const message = error instanceof Error ? error.message : String(error);
     getLogger().error(`Error fetching photos: ${message} - DIGEST: ${digest}`);
+    if (globalThis.photos && globalThis.photos.length > 0) {
+      getLogger().warn(
+        `Error fetching photos; returning in-memory fallback (${globalThis.photos.length} photos)`
+      );
+      return globalThis.photos;
+    }
   }
   return photos;
 }

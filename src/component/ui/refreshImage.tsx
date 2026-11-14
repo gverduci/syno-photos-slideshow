@@ -78,14 +78,25 @@ export const RefreshImage = ({nextIndex, src}: Props) => {
     return (
       <>
         <style>{style}</style>
-        <ViewTransition name="photo">
+        {ViewTransition ? (
+          <ViewTransition name="photo">
+            <Image
+                src={src} 
+                alt="image" 
+                fill
+                unoptimized
+                style={{objectFit:"contain"}}
+            />
+          </ViewTransition>
+        ) : (
           <Image
               src={src} 
               alt="image" 
               fill
+              unoptimized
               style={{objectFit:"contain"}}
           />
-        </ViewTransition>
+        )}
       </>
     );
 }
