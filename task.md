@@ -8,7 +8,8 @@ Questo documento riassume le modifiche e le ottimizzazioni identificate per rend
 
 ## 1. Correzione Bug e Stabilità Critica
 
-### Task 1.1: Evitare la memorizzazione in cache di risultati vuoti o errori
+### [x] Task 1.1: Evitare la memorizzazione in cache di risultati vuoti o errori
+- **Stato:** Completato
 - **File impattati:** `src/component/ui/photoContainer.tsx`, `src/actions/photos.action.ts`
 - **Problema:** Quando il login verso Synology o il caricamento foto fallisce, `getCachedPhotos()` restituisce `{ token: "", sid: "", photos: [] }`. Con la direttiva `"use cache"`, Next.js memorizza questo array vuoto per 1 ora. `Photo` reindirizza all'infinito su `/`, bloccando il kiosk sulla barra circolare di caricamento (`PhotoSkeleton`).
 - **Intervento:** 
@@ -17,7 +18,8 @@ Questo documento riassume le modifiche e le ottimizzazioni identificate per rend
 
 ---
 
-### Task 1.2: Correzione del path thumbnail (`/mo/sharing`) che genera "URL non esiste"
+### [x] Task 1.2: Correzione del path thumbnail (`/mo/sharing`) che genera "URL non esiste"
+- **Stato:** Completato
 - **File impattati:** `src/utils/utils.ts` (funzione `getItemThumbnailUrlByCacheKey`)
 - **Problema:** La funzione richiama `getCgiUrl(config, true)`, forzando il parametro `addMoSharing = true`. Se l'utente non utilizza un album condiviso pubblico con passphrase (ma usa foto personali o spazio condiviso), Synology riceve la richiesta su `/mo/sharing/webapi/entry.cgi` e risponde con la pagina HTML di errore standard di Synology: *"Spiacenti, la pagina cercata non è stata trovata"*.
 - **Intervento:** 
@@ -25,7 +27,8 @@ Questo documento riassume le modifiche e le ottimizzazioni identificate per rend
 
 ---
 
-### Task 1.3: Gestione centralizzata del session token (`sid`) e rinnovo trasparente
+### [x] Task 1.3: Gestione centralizzata del session token (`sid`) e rinnovo trasparente
+- **Stato:** Completato
 - **File impattati:** `src/app/api/thumbnail/route.ts`, `src/component/ui/photo.tsx`, `src/actions/synologyAuth.ts`
 - **Problema:** Il client genera URL del tipo `/api/thumbnail?cache_key=...&token=...&sid=...`. Il `sid` di Synology scade dopo 15-30 minuti di inattività sessione. Quando scade, tutte le successive richieste di thumbnail falliscono con errore HTTP 400 o codice API 119 (*Session expired*).
 - **Intervento:** 
@@ -34,7 +37,8 @@ Questo documento riassume le modifiche e le ottimizzazioni identificate per rend
 
 ---
 
-### Task 1.4: Aumento del timeout di login per risveglio dischi Synology
+### [x] Task 1.4: Aumento del timeout di login per risveglio dischi Synology
+- **Stato:** Completato
 - **File impattati:** `src/actions/synologyAuth.ts`
 - **Problema:** Il timeout del login è impostato a soli 5000ms (5 secondi). Se gli hard disk del Synology NAS sono in standby (spin-down) o il NAS è impegnato in altre attività, il login supera i 5s, scatta l'abort controller e il login fallisce silenziosamente.
 - **Intervento:**
@@ -44,7 +48,8 @@ Questo documento riassume le modifiche e le ottimizzazioni identificate per rend
 
 ## 2. Resilienza Kiosk Mode (Nessun Blocco Richiede Intervento Manuale)
 
-### Task 2.1: Auto-recovery automatico su schermata di errore ("Try again")
+### [x] Task 2.1: Auto-recovery automatico su schermata di errore ("Try again")
+- **Stato:** Completato
 - **File impattati:** `src/app/error.tsx`, `src/app/global-error.tsx`
 - **Problema:** In caso di errore durante il rendering, Next.js mostra la pagina con il pulsante `Try again`. Sul Raspberry Pi 1 in kiosk mode non ci sono mouse né tastiera, rendendo impossibile cliccare il pulsante e costringendo al riavvio fisico.
 - **Intervento:**
@@ -52,7 +57,8 @@ Questo documento riassume le modifiche e le ottimizzazioni identificate per rend
 
 ---
 
-### Task 2.2: Gestione automatica errori di caricamento immagine
+### [x] Task 2.2: Gestione automatica errori di caricamento immagine
+- **Stato:** Completato
 - **File impattati:** `src/component/ui/refreshImage.tsx` (o nuovo componente client dello slideshow)
 - **Problema:** Se una singola foto non viene caricata o risulta corrotta, l'interfaccia può rimanere bloccata o mostrare uno schermo vuoto.
 - **Intervento:**
@@ -62,7 +68,7 @@ Questo documento riassume le modifiche e le ottimizzazioni identificate per rend
 
 ## 3. Ottimizzazione Performance per Raspberry Pi 1 (DietPi Kiosk)
 
-### Task 3.1: Passaggio da navigazione server (`router.push`) a slideshow client-side
+### [ ] Task 3.1: Passaggio da navigazione server (`router.push`) a slideshow client-side
 - **File impattati:** `src/app/slideshow/[index]/page.tsx`, `src/component/ui/photoContainer.tsx`, `src/component/ui/refreshImage.tsx`
 - **Problema:** Eseguire `router.push('/slideshow/[nextIndex]')` ogni 20 secondi richiede al Raspberry Pi 1 (CPU ARMv6 700MHz, 512MB RAM) di fare una richiesta HTTP per il payload RSC, parsare i dati di React Server Components e riconciliare il virtual DOM. Questo satura la CPU, provoca ritardi, accumula cache nel client router di Next.js (portando all'esaurimento memoria di Chromium) e causa il frequente apparire dello spinner `loading.tsx`.
 - **Intervento:**
@@ -72,7 +78,7 @@ Questo documento riassume le modifiche e le ottimizzazioni identificate per rend
 
 ---
 
-### Task 3.2: Pre-caricamento (preload/prefetch) dell'immagine successiva
+### [ ] Task 3.2: Pre-caricamento (preload/prefetch) dell'immagine successiva
 - **File impattati:** Componente visualizzatore dello slideshow
 - **Problema:** Attualmente il browser scarica l'immagine solo dopo che è scattato il cambio slide, generando una transizione lenta con schermo nero o visualizzazione dello skeleton.
 - **Intervento:**
@@ -81,7 +87,7 @@ Questo documento riassume le modifiche e le ottimizzazioni identificate per rend
 
 ---
 
-### Task 3.3: Disattivazione ottimizzazione immagini Next.js per alleggerire la CPU
+### [ ] Task 3.3: Disattivazione ottimizzazione immagini Next.js per alleggerire la CPU
 - **File impattati:** `next.config.mjs`
 - **Problema:** Di default Next.js fa transitare le immagini da `/_next/image`, rielaborandole con Sharp/Squoosh lato server. Questo impiega inutilmente la CPU del Synology NAS, quando Synology Photos fornisce già miniature ottimizzate (`size=xl`).
 - **Intervento:**
@@ -89,7 +95,7 @@ Questo documento riassume le modifiche e le ottimizzazioni identificate per rend
 
 ---
 
-### Task 3.4: Semplificazione delle transizioni grafiche per Chromium 104 su ARMv6
+### [ ] Task 3.4: Semplificazione delle transizioni grafiche per Chromium 104 su ARMv6
 - **File impattati:** `src/component/ui/refreshImage.tsx`
 - **Problema:** `unstable_ViewTransition` di React 19 / View Transitions API non è supportata stabilmente su Chromium 104 per ARMv6 senza estensioni NEON e causa rallentamenti grafici e glitch.
 - **Intervento:**
@@ -99,7 +105,7 @@ Questo documento riassume le modifiche e le ottimizzazioni identificate per rend
 
 ## 4. Ottimizzazione delle Chiamate al Synology NAS
 
-### Task 4.1: Scaglionamento (batching) delle query multi-anno
+### [ ] Task 4.1: Scaglionamento (batching) delle query multi-anno
 - **File impattati:** `src/actions/photos.action.ts` (funzione `photosSamePeriod`)
 - **Problema:** Attualmente viene generata una richiesta per ogni anno (`startYear` fino a `currentYear`) tutte contemporaneamente con `Promise.allSettled`. Se sono presenti 15-20 anni di foto, partono 15-20 richieste simultanee a Synology Photos, sovraccaricando il database del NAS ad ogni revalidation.
 - **Intervento:**

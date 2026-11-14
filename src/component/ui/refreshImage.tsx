@@ -1,8 +1,9 @@
 "use client";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { unstable_ViewTransition as ViewTransition } from "react"
+import logger from "@/utils/loggerBrowser";
 
 const cx = (...classes: (string | undefined | null | false)[]): string => {
   return classes.filter(Boolean).join(' ')
@@ -14,14 +15,34 @@ type Props = {
 
 export const RefreshImage = ({nextIndex, src}: Props) => { 
     const router = useRouter();
-    
+    const [hasError, setHasError] = useState(false);
+
     useEffect(() => {
+      setHasError(false);
+    }, [src]);
+
+    useEffect(() => {
+        if (hasError) {
+          // If image failed to load, advance to next image after 2 seconds
+          const errorTimeout = setTimeout(() => {
+            router.push(`/slideshow/${nextIndex}`);
+          }, 2000);
+          return () => clearTimeout(errorTimeout);
+        }
+
         // push the new url to the router after X second
         const timeoutId = setTimeout(() => {
             router.push(`/slideshow/${nextIndex}`)
         }, parseInt(process.env.slideshowTiming || "20000", 10));
         return () => clearTimeout(timeoutId);
-    }, [nextIndex, router]);
+    }, [nextIndex, router, hasError]);
+
+    const handleImageError = () => {
+      if (!hasError) {
+        logger.warn(`Error loading image ${src}, skipping to next in 2s`);
+        setHasError(true);
+      }
+    };
     let style = "";
     if (process.env.transition === "sliding"){
       style = `
@@ -86,6 +107,7 @@ export const RefreshImage = ({nextIndex, src}: Props) => {
                 fill
                 unoptimized
                 style={{objectFit:"contain"}}
+                onError={handleImageError}
             />
           </ViewTransition>
         ) : (
@@ -95,6 +117,7 @@ export const RefreshImage = ({nextIndex, src}: Props) => {
               fill
               unoptimized
               style={{objectFit:"contain"}}
+              onError={handleImageError}
           />
         )}
       </>

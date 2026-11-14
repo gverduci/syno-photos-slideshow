@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { RefreshImage } from '../refreshImage'
 
 const mockPush = jest.fn()
@@ -9,11 +9,27 @@ jest.mock('next/navigation', () => ({
   }),
 }))
 
+jest.mock('@/utils/loggerBrowser', () => ({
+  __esModule: true,
+  default: {
+    warn: jest.fn(),
+    error: jest.fn(),
+    info: jest.fn(),
+  },
+}))
+
 jest.mock('next/image', () => ({
   __esModule: true,
   default: (props: any) => {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img alt={props.alt} src={props.src} data-testid="slideshow-image" />
+    return (
+      <img
+        alt={props.alt}
+        src={props.src}
+        data-testid="slideshow-image"
+        onError={props.onError}
+      />
+    )
   },
 }))
 
@@ -41,5 +57,18 @@ describe('RefreshImage', () => {
     expect(mockPush).not.toHaveBeenCalled()
     jest.advanceTimersByTime(20000)
     expect(mockPush).toHaveBeenCalledWith('/slideshow/2')
+  })
+
+  it('advances to next slide after 2 seconds when image fails to load (onError)', () => {
+    render(<RefreshImage nextIndex={3} src="/api/thumbnail?cache_key=corrupted_photo" />)
+
+    const img = screen.getByTestId('slideshow-image')
+    fireEvent.error(img)
+
+    expect(mockPush).not.toHaveBeenCalled()
+
+    // After 2 seconds, it should advance
+    jest.advanceTimersByTime(2000)
+    expect(mockPush).toHaveBeenCalledWith('/slideshow/3')
   })
 })
