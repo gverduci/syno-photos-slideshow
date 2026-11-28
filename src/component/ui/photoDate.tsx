@@ -19,7 +19,7 @@ export const PhotoDate = ({ datePhoto }: Props) => {
   }, [datePhoto]);
 
   return (
-    <div className="absolute right-0 bottom-0 px-4 py-3 pr-20 w-100">
+    <div className="absolute right-0 bottom-0 z-40 w-100 px-2 py-3 pr-2 text-right">
       <h2 className="text-5xl font-bold">{ago}</h2>
     </div>
   );
