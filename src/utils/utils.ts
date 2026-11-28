@@ -161,7 +161,7 @@ export function getBrowseSharedAlbumItemUrl(
   sid: string,
   config: AppConfig
 ) {
-  const additional = `["thumbnail","resolution","orientation","video_convert","video_meta","provider_user_id"]`;
+  const additional = `["thumbnail","resolution","orientation","video_convert","video_meta","provider_user_id","rating"]`;
   const additionalEncoded = encodeURIComponent(additional);
   const url = `${getCgiUrl(config)}?api=${api(
     "Browse.Item",
@@ -210,7 +210,7 @@ export function getFilterItemsUrl(
   sid: string,
   config: AppConfig
 ) {
-  const additional = `["thumbnail","resolution","orientation","video_convert","video_meta"]`;
+  const additional = `["thumbnail","resolution","orientation","video_convert","video_meta","rating"]`;
   const additionalEncoded = encodeURIComponent(additional);
   const time = `[{"start_time":${timeFrom},"end_time":${timeTo}}]`;
   const timeEncoded = encodeURIComponent(time);

@@ -183,12 +183,14 @@ export type Item = {
   owner_user_id: number, // 0,
   folder_id: number, // 787,
   type: string, // "photo",
+  rating?: number,
   additional: {
     resolution: Resolution,
     orientation: number, // 1,
     orientation_original: number, // 1,
     thumbnail: Thumbnail,
     provider_user_id: number, // 5,
+    rating?: number,
   },
 }
 

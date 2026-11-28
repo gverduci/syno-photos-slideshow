@@ -14,9 +14,11 @@ import { revalidateTag } from "next/cache";
 import { unstable_cacheLife as cacheLife, unstable_cacheTag as cacheTag } from 'next/cache'
 
 export type Photo = {
+  id?: number;
   cache_key: string;
   name: string;
   time: number;
+  rating?: number;
 };
 
 function getMultipleRandom<T>(arr: T[], num: number): T[] {
@@ -81,9 +83,11 @@ export async function photosSamePeriod(
         getMultipleRandom<Item>(result.value.data.list, 10).forEach(
           (item: Item) => {
             photos.push({
+              id: item.id,
               cache_key: item.additional.thumbnail.cache_key,
               name: item.filename,
               time: item.time,
+              rating: item.rating ?? item.additional?.rating ?? 0,
             });
           }
         );
@@ -120,9 +124,11 @@ export async function photosSharedAlbum(
   const photos: Photo[] = [];
   items.data.list.forEach(async (item: Item) => {
     photos.push({
+      id: item.id,
       cache_key: item.additional.thumbnail.cache_key,
       name: item.filename,
       time: item.time,
+      rating: item.rating ?? item.additional?.rating ?? 0,
     });
   });
   return photos;

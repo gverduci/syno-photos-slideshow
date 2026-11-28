@@ -6,6 +6,7 @@ import { Photo as PhotoType } from "@/actions/photos.action";
 import getLogger from "@/utils/logger";
 import PhotoSkeleton from './photoSkeleton';
 import { RedirectToHome } from './redirectToHome';
+import { PhotoRating } from './photoRating';
 
 type Props = {
     currentIndex: number;
@@ -27,6 +28,7 @@ export const Photo = async ({currentIndex, token, sid, photos}: Props) => {
     
     return <div className="relative h-screen">
       <RefreshImage nextIndex={nextIndex} src={src} nextSrc={nextSrc}/>
+      <PhotoRating photoId={photos[currentIndex].id} initialRating={photos[currentIndex].rating} nextIndex={nextIndex} />
       <MediaPlayer nextIndex={nextIndex} />
       <PhotoDate datePhoto={datePhoto} />
       <RoomClimatePanel />
