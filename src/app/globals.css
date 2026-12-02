@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import 'framework7-icons/css/framework7-icons.css';
 
 /*
   The default border color has changed to `currentColor` in Tailwind CSS v4,

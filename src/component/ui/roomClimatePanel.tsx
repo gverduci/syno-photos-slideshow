@@ -48,8 +48,8 @@ export const RoomClimatePanel = () => {
   };
 
   return (
-    <div className="absolute bottom-3 left-1/2 z-40 max-w-[78%] -translate-x-1/2 px-2 pointer-events-none">
-      <div className="flex items-end justify-center gap-5">
+    <div className="absolute bottom-3 left-1/2 z-40 max-w-[78%] -translate-x-1/2 pointer-events-none">
+      <div className="flex items-end justify-center gap-5 rounded-md bg-black/10 px-4 py-2 drop-shadow-[0_2px_4px_rgba(0,0,0,.9)]">
         {rooms.map((room) => {
           const moldColor = hsbToColor(room.moldRiskColor, '#86efac');
           const discomfortColor = hsbToColor(room.disconfortColor, '#7dd3fc');

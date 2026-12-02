@@ -38,6 +38,17 @@ let _config: {
 		currentTitleItem?: string;
 		currentArtistItem?: string;
 		rooms?: Array<Room>;
+		forecast?: {
+			todayWmoCode?: string;
+			tomorrowWmoCode?: string;
+			day2WmoCode?: string;
+			todayTempMin?: string;
+			tomorrowTempMin?: string;
+			day2TempMin?: string;
+			todayTempMax?: string;
+			tomorrowTempMax?: string;
+			day2TempMax?: string;
+		};
 	};
 };
 
@@ -80,6 +91,15 @@ const initConfig = () => {
 				OPENHAB_CURRENT_TITLE_ITEM: Joi.string().optional().description('OpenHab item name for current media title'),
 				OPENHAB_CURRENT_ARTIST_ITEM: Joi.string().optional().description('OpenHab item name for current media artist'),
 				OPENHAB_ROOMS_JSON: Joi.string().optional().description('JSON array of rooms with temperature/humidity items'),
+				OPENHAB_TODAY_FORECAST_WMO_CODE: Joi.string().optional(),
+				OPENHAB_TOMORROW_FORECAST_WMO_CODE: Joi.string().optional(),
+				OPENHAB_DAY_2_FORECAST_WMO_CODE: Joi.string().optional(),
+				OPENHAB_TODAY_FORECAST_TEMP_MIN: Joi.string().optional(),
+				OPENHAB_TOMORROW_FORECAST_TEMP_MIN: Joi.string().optional(),
+				OPENHAB_DAY_2_FORECAST_TEMP_MIN: Joi.string().optional(),
+				OPENHAB_TODAY_FORECAST_TEMP_MAX: Joi.string().optional(),
+				OPENHAB_TOMORROW_FORECAST_TEMP_MAX: Joi.string().optional(),
+				OPENHAB_DAY_2_FORECAST_TEMP_MAX: Joi.string().optional(),
 				LANGUAGE: Joi.string().valid('en', 'de', 'fr', 'it', 'es').default('en').description('language for TimeAgo')
 			})
 			.unknown();	
@@ -107,13 +127,30 @@ const initConfig = () => {
 			useSharedSpace: envVars.USE_SHARED_SPACE === 'true',
 			minStars: Number(envVars.MIN_STARS),
 			transition: envVars.TRANSITION
-		},
+		}
 	};
 	if (envVars.SYNOLOGY_PASSPHRASE_SHARED_ALBUM) {
 		_config.synology.passphraseSharedAlbum = envVars.SYNOLOGY_PASSPHRASE_SHARED_ALBUM;
 	}
 	if (envVars.OPENHAB_BASE_URL) {
 		_config.openhab = { baseUrl: envVars.OPENHAB_BASE_URL };
+	}
+	const forecastItemNames = {
+		todayWmoCode: envVars.OPENHAB_TODAY_FORECAST_WMO_CODE,
+		tomorrowWmoCode: envVars.OPENHAB_TOMORROW_FORECAST_WMO_CODE,
+		day2WmoCode: envVars.OPENHAB_DAY_2_FORECAST_WMO_CODE,
+		todayTempMin: envVars.OPENHAB_TODAY_FORECAST_TEMP_MIN,
+		tomorrowTempMin: envVars.OPENHAB_TOMORROW_FORECAST_TEMP_MIN,
+		day2TempMin: envVars.OPENHAB_DAY_2_FORECAST_TEMP_MIN,
+		todayTempMax: envVars.OPENHAB_TODAY_FORECAST_TEMP_MAX,
+		tomorrowTempMax: envVars.OPENHAB_TOMORROW_FORECAST_TEMP_MAX,
+		day2TempMax: envVars.OPENHAB_DAY_2_FORECAST_TEMP_MAX,
+	};
+	if (Object.values(forecastItemNames).some(Boolean)) {
+		_config.openhab = {
+			...(_config.openhab ?? {}),
+			forecast: forecastItemNames,
+		};
 	}
 	// optional OpenHab item names for title and artist
 	if (envVars.OPENHAB_CURRENT_TITLE_ITEM || envVars.OPENHAB_CURRENT_ARTIST_ITEM) {

@@ -7,6 +7,7 @@ import getLogger from "@/utils/logger";
 import PhotoSkeleton from './photoSkeleton';
 import { RedirectToHome } from './redirectToHome';
 import { PhotoRating } from './photoRating';
+import { WeatherForecast } from './weatherForecast';
 
 type Props = {
     currentIndex: number;
@@ -31,6 +32,7 @@ export const Photo = async ({currentIndex, token, sid, photos}: Props) => {
       <PhotoRating photoId={photos[currentIndex].id} initialRating={photos[currentIndex].rating} nextIndex={nextIndex} />
       <MediaPlayer nextIndex={nextIndex} />
       <PhotoDate datePhoto={datePhoto} />
+      <WeatherForecast />
       <RoomClimatePanel />
     </div>;
   }
