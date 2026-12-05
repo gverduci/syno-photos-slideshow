@@ -48,7 +48,7 @@ export const RoomClimatePanel = () => {
   };
 
   return (
-    <div className="absolute bottom-3 left-1/2 z-40 max-w-[78%] -translate-x-1/2 pointer-events-none">
+    <div className="absolute bottom-0 left-0 z-40 max-w-[78%] pointer-events-none">
       <div className="flex items-end justify-center gap-5 rounded-md bg-black/10 px-4 py-2 drop-shadow-[0_2px_4px_rgba(0,0,0,.9)]">
         {rooms.map((room) => {
           const moldColor = hsbToColor(room.moldRiskColor, '#86efac');
@@ -56,7 +56,7 @@ export const RoomClimatePanel = () => {
 
           return (
             <div key={room.name} className="relative min-w-0 whitespace-nowrap text-white drop-shadow-[0_2px_4px_rgba(0,0,0,.9)]">
-              <h4 className="text-[0.65rem] font-medium uppercase tracking-[0.16em] text-white/70">
+              <h4 className="text-[0.65rem] font-medium uppercase tracking-[0.16em] text-white/70 text-center truncate">
                 {room.name}
               </h4>
 
@@ -67,7 +67,7 @@ export const RoomClimatePanel = () => {
                   </span>
                 )}
                 {room.humidity !== null && (
-                  <span className="text-sm font-medium text-white/85">
+                  <span className="font-semibold">
                     {room.humidity.toFixed(0)}%
                   </span>
                 )}

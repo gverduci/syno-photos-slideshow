@@ -1,0 +1,25 @@
+@baseUrl = http://192.168.178.64:8080
+
+###
+
+# @name getStudio
+GET {{baseUrl}}/rest/items/gStudio
+content-type: application/json
+
+###
+
+###
+
+# @name getCameretta
+GET {{baseUrl}}/rest/items/gCameretta
+content-type: application/json
+
+###
+
+###
+
+# @name getCucina
+GET {{baseUrl}}/rest/items/gCucina
+content-type: application/json
+
+###

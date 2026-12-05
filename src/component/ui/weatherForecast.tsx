@@ -71,10 +71,10 @@ export const WeatherForecast = () => {
   };
 
   return (
-    <div className="absolute left-3 top-3 z-40 flex items-start gap-3 rounded-md bg-black/10 px-3 py-2 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,.9)] pointer-events-none">
+    <div className="absolute left-3 top-1 z-40 flex max-w-[33%] items-start gap-3 rounded-md bg-black/10 px-3 py-2 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,.9)] pointer-events-none">
       {forecast.map((day) => (
-        <div key={day.title} className="w-[7.5rem] text-center whitespace-nowrap">
-          <div className="text-[0.65rem] font-medium uppercase tracking-[0.12em] text-white/70">
+        <div key={day.title} className="w-[5.5rem] text-center whitespace-nowrap">
+          <div className="text-[0.65rem] font-medium uppercase tracking-[0.16em] text-white/70">
             {day.title === 'Today'
               ? 'Today'
               : day.title === 'Tomorrow'
@@ -88,10 +88,12 @@ export const WeatherForecast = () => {
               <span className="text-sm text-white/50">—</span>
             )}
           </div>
-          <div className="text-[1.05rem] leading-none tabular-nums whitespace-nowrap">
-            {day.tempMin !== null ? `${day.tempMin.toFixed(1)}°` : '—'}
-            <span className="mx-1 text-white/50">/</span>
-            {day.tempMax !== null ? `${day.tempMax.toFixed(1)}°` : '—'}
+          <div className="text-[1.05rem] leading-none tabular-nums whitespace-nowrap justify-center flex items-center gap-1">
+            <div>
+              {day.tempMin !== null ? `${day.tempMin.toFixed(1)}°` : '—'}
+              <span className="mx-1 text-white/50">/</span>
+              {day.tempMax !== null ? `${day.tempMax.toFixed(1)}°` : '—'}
+            </div>
           </div>
         </div>
       ))}

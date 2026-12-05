@@ -46,7 +46,7 @@ export const PhotoRating = ({ photoId, initialRating = 0, nextIndex }: Props) =>
 
   return (
     <div
-      className="absolute right-0 top-0 z-20 flex gap-1 px-4 py-3"
+      className="absolute right-0 top-1 z-20 flex gap-1 px-4 py-3"
       role="radiogroup"
       aria-label="Photo rating"
       style={{ textShadow: '0 2px 6px rgba(0,0,0,.8)' }}

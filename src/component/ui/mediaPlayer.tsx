@@ -63,15 +63,15 @@ export const MediaPlayer = ({ nextIndex }: Props) => {
   }
 
   return (
-    <div className="absolute left-0 bottom-0 z-40 w-full max-w-[28%] px-2 py-3 pl-2">
-      <div className="text-white">
+    <div className="absolute left-1/3 top-1 z-40 w-[33%] px-2 py-3 pl-2">
+      <div className="text-white text-center">
         {mediaInfo.title && (
-          <p className="text-xl font-semibold truncate">
+          <p className="text-[1.05rem] font-semibold truncate">
             {mediaInfo.title}
           </p>
         )}
         {mediaInfo.artist && (
-          <p className="text-lg truncate opacity-90">
+          <p className="text-[1.05rem] text-white/50 truncate opacity-90">
             {mediaInfo.artist}
           </p>
         )}
