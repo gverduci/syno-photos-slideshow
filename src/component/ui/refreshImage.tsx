@@ -21,30 +21,16 @@ export const RefreshImage = ({
 }: Props) => {
   const [hasError, setHasError] = useState(false);
   const [isPreloaded, setIsPreloaded] = useState(false);
-  const [outgoingSrc, setOutgoingSrc] = useState(src);
-  const [incomingSrc, setIncomingSrc] = useState<string | null>(null);
-  const [incomingLoaded, setIncomingLoaded] = useState(false);
   const preloadedRef = useRef(false);
   const advanceRef = useRef(onAdvance);
-  const settleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   advanceRef.current = onAdvance;
 
   useEffect(() => {
     setHasError(false);
     setIsPreloaded(false);
     preloadedRef.current = false;
-
-    if (src !== outgoingSrc) {
-      setIncomingLoaded(false);
-      setIncomingSrc(src);
-    }
-
-    return () => {
-      if (settleTimeoutRef.current) {
-        clearTimeout(settleTimeoutRef.current);
-      }
-    };
-  }, [src, outgoingSrc]);
+  }, [src]);
 
   useEffect(() => {
     const slideshowTiming = parseInt(process.env.slideshowTiming || "20000", 10);
@@ -88,64 +74,21 @@ export const RefreshImage = ({
     }
   };
 
-  const handleIncomingLoad = () => {
-    if (!incomingSrc) return;
-    requestAnimationFrame(() => setIncomingLoaded(true));
-
-    settleTimeoutRef.current = setTimeout(() => {
-      setOutgoingSrc(incomingSrc);
-      setIncomingSrc(null);
-      setIncomingLoaded(false);
-    }, 1100);
-  };
-
   return (
     <>
       {isPreloaded && nextSrc && (
         <link rel="preload" as="image" href={nextSrc} data-testid="preload-link" />
       )}
 
-      {incomingSrc ? (
-        <>
-          <Image
-            src={outgoingSrc}
-            alt=""
-            fill
-            unoptimized
-            aria-hidden="true"
-            className="object-contain"
-            style={{
-              opacity: incomingLoaded ? 0 : 1,
-              transition: "opacity 1s ease-in-out",
-              zIndex: 1,
-            }}
-          />
-          <Image
-            src={incomingSrc}
-            alt="image"
-            fill
-            unoptimized
-            className="object-contain"
-            style={{
-              opacity: incomingLoaded ? 1 : 0,
-              transition: "opacity 1s ease-in-out",
-              zIndex: 2,
-            }}
-            onLoad={handleIncomingLoad}
-            onError={handleImageError}
-          />
-        </>
-      ) : (
-        <Image
-          src={outgoingSrc}
-          alt="image"
-          fill
-          unoptimized
-          className="object-contain"
-          style={{ objectFit: "contain", zIndex: 1 }}
-          onError={handleImageError}
-        />
-      )}
+      <Image
+        src={src}
+        alt="image"
+        fill
+        unoptimized
+        className="object-contain"
+        style={{ objectFit: "contain", zIndex: 1 }}
+        onError={handleImageError}
+      />
     </>
   );
 };
