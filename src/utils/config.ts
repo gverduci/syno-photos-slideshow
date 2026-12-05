@@ -31,7 +31,6 @@ let _config: {
 		daysInterval: number;
 		useSharedSpace: boolean;
 		minStars: number;
-		transition: string;
 	};
 	openhab?: {
 		baseUrl?: string;
@@ -72,7 +71,6 @@ const initConfig = () => {
 				SLIDESHOW_TIMING: Joi.number().default(20000).description('timing between slides'),
 				DAYS_INTERVAL: Joi.number().default(7).description('day interval before now and after now to get photos'),
 				MIN_STARS: Joi.number().default(1).description('minimum stars to show photo'),
-				TRANSITION: Joi.string().default('none').description('transition between slides (sliding, fade, none)'),
 				OPENHAB_BASE_URL: Joi.string()
 					.when('OPENHAB_CURRENT_TITLE_ITEM', {
 						is: Joi.exist(),
@@ -126,7 +124,6 @@ const initConfig = () => {
 			daysInterval: Number(envVars.DAYS_INTERVAL),
 			useSharedSpace: envVars.USE_SHARED_SPACE === 'true',
 			minStars: Number(envVars.MIN_STARS),
-			transition: envVars.TRANSITION
 		}
 	};
 	if (envVars.SYNOLOGY_PASSPHRASE_SHARED_ALBUM) {

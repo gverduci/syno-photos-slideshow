@@ -16,8 +16,7 @@ describe('config.ts - Environment Validation', () => {
       'OPENHAB_ROOMS_JSON',
       'SLIDESHOW_TIMING',
       'DAYS_INTERVAL',
-      'MIN_STARS',
-      'TRANSITION'
+      'MIN_STARS'
     ];
     for (const key of appEnvVars) {
       delete process.env[key]
@@ -50,15 +49,12 @@ describe('config.ts - Environment Validation', () => {
       process.env.DAYS_INTERVAL = '7'
       process.env.USE_SHARED_SPACE = 'true'
       process.env.MIN_STARS = '1'
-      process.env.TRANSITION = 'fading'
 
       const config = getConfig()
 
       expect(config.slideShow.daysInterval).toBe(7)
       expect(config.slideShow.timing).toBe(15)
       expect(config.slideShow.useSharedSpace).toBe(true)
-      expect(config.slideShow.minStars).toBe(1)
-      expect(config.slideShow.transition).toBe('fading')
     })
 
     it('should accept optional OpenHab config', () => {

@@ -6,6 +6,7 @@
 // Mock revalidatePhotos BEFORE importing route
 jest.mock('@/actions/photos.action', () => ({
   revalidatePhotos: jest.fn(),
+  getPhotos: jest.fn(),
 }));
 
 // Mock logger BEFORE importing route
@@ -30,8 +31,14 @@ jest.mock('next/server', () => ({
   },
 }));
 
+jest.mock('@/actions/synologyAuth', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+
 import { POST } from '../route';
-import { revalidatePhotos } from '@/actions/photos.action';
+import login from '@/actions/synologyAuth';
+import { getPhotos, revalidatePhotos } from '@/actions/photos.action';
 import getLogger from '@/utils/logger';
 import { NextResponse } from 'next/server';
 
@@ -53,6 +60,8 @@ describe('POST /api/revalidate/photos', () => {
     it('POST request success → 200 status with ok: true', async () => {
     // Arrange
     (revalidatePhotos as jest.Mock).mockResolvedValueOnce(undefined);
+    (login as jest.Mock).mockResolvedValueOnce({ synotoken: 'token', sid: 'sid' });
+    (getPhotos as jest.Mock).mockResolvedValueOnce([]);
     const mockRequest = {
         method: 'POST',
     } as unknown as Request;
@@ -63,7 +72,7 @@ describe('POST /api/revalidate/photos', () => {
     // Assert
     expect(response.status).toBe(200);
     const responseBody = await response.json();
-    expect(responseBody).toEqual({ ok: true });
+    expect(responseBody).toEqual({ ok: true, photos: [] });
     expect(mockLogger.info).toHaveBeenCalledWith('API /api/revalidate/photos SUCCESS');
     expect(revalidatePhotos).toHaveBeenCalledTimes(1);
     });

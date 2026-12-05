@@ -70,7 +70,7 @@ Questo documento riassume le modifiche e le ottimizzazioni identificate per rend
 
 ### [ ] Task 3.1: Passaggio da navigazione server (`router.push`) a slideshow client-side
 - **File impattati:** `src/app/slideshow/[index]/page.tsx`, `src/component/ui/photoContainer.tsx`, `src/component/ui/refreshImage.tsx`
-- **Problema:** Eseguire `router.push('/slideshow/[nextIndex]')` ogni 20 secondi richiede al Raspberry Pi 1 (CPU ARMv6 700MHz, 512MB RAM) di fare una richiesta HTTP per il payload RSC, parsare i dati di React Server Components e riconciliare il virtual DOM. Questo satura la CPU, provoca ritardi, accumula cache nel client router di Next.js (portando all'esaurimento memoria di Chromium) e causa il frequente apparire dello spinner `loading.tsx`.
+- **Problema:** Eseguire `router.push('/slideshow/[nextIndex]')` ogni 30 secondi richiede al Raspberry Pi 1 (CPU ARMv6 700MHz, 512MB RAM) di fare una richiesta HTTP per il payload RSC, parsare i dati di React Server Components e riconciliare il virtual DOM. Questo satura la CPU, provoca ritardi, accumula cache nel client router di Next.js (portando all'esaurimento memoria di Chromium) e causa il frequente apparire dello spinner `loading.tsx`.
 - **Intervento:**
   - Mantenere la pagina fissa (senza navigare tra route diverse).
   - Gestire l'indice della foto corrente tramite stato React locale (`currentIndex`).

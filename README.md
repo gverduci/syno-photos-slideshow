@@ -61,7 +61,6 @@ You can also check out [the Next.js GitHub repository](https://github.com/vercel
 | `PASSPHRASE_SHARED_ALBUM`      | Optional    | The shared album code                                                       | `12ab45` (last part of the shared URL: `https://host.me/photo/mo/sharing/12ab45`) |
 | `USE_SHARED_SPACE`             | Required    | `"false"` if using `PASSPHRASE_SHARED_ALBUM`, `"true"` otherwise            | `"false"`                                                              |
 | `MIN_STARS`                    | Optional    | Filter photos by stars (from `MIN_STARS` to `5`)                            | `1`                                                                    |
-| `TRANSITION`                   | Optional    | Transition between slides (`sliding`, `fading`, `none`)                     | `none`                                                                 |
 | `OPENHAB_BASE_URL`             | Optional    | OpenHab base URL for media player info                                      | `http://192.168.1.19:8080`                                           |
 | `OPENHAB_CURRENT_TITLE_ITEM`   | Optional    | OpenHab item name for current media title                                   | `livingroom_chromecast_title`                                          |
 | `OPENHAB_CURRENT_ARTIST_ITEM`  | Optional    | OpenHab item name for current media artist                                  | `livingroom_chromecast_artist`                                         |
@@ -429,5 +428,3 @@ rules.when()
     'Dew Point/Disconfort Calculation Rule for Living Room',
     'Calculate dew point and discomfort when temperature or humidity in the living room changes'
   );
-
-```

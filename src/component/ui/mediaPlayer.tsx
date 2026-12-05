@@ -56,7 +56,7 @@ export const MediaPlayer = ({ nextIndex }: Props) => {
     const interval = setInterval(fetchMediaInfo, 5000);
 
     return () => clearInterval(interval);
-  }, [nextIndex]);
+  }, []);
 
   if (!isPlaying || !mediaInfo || (!mediaInfo.title && !mediaInfo.artist)) {
     return null;

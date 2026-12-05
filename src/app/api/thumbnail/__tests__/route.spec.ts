@@ -48,7 +48,6 @@ const mockConfig = {
     daysInterval: 7,
     useSharedSpace: false,
     minStars: 1,
-    transition: 'none',
   },
   openhab: {
     baseUrl: 'openhab.test',

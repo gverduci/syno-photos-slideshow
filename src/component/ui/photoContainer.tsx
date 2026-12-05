@@ -3,7 +3,6 @@ import { Photo } from "./photo";
 import { Photo as PhotoType, getPhotos } from "@/actions/photos.action";
 import { unstable_cacheLife as cacheLife, unstable_cacheTag as nextCacheTag } from 'next/cache'
 import getLogger from "@/utils/logger";
-import RevalidateTrigger from './revalidateTrigger';
 
 type Props = {
     currentIndex: number;
@@ -61,14 +60,10 @@ async function getCachedPhotos(): Promise<{ token: string; sid: string; photos: 
 }
 
 export default async function PhotoContainer({currentIndex}: Props){ 
-  // Do not call revalidateTag during render — instead render a small client
-  // trigger component that calls an API to perform revalidation off-render.
-
   const { token, sid, photos } = await getCachedPhotos();
 
     return (
       <>
-        {currentIndex === 0 && <RevalidateTrigger enabled={true} />}
         <Photo currentIndex={currentIndex} token={token} sid={sid} photos={photos}/>
       </>
     );

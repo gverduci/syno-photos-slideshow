@@ -15,7 +15,6 @@ const nextConfig = {
     unoptimized: true,
   },
   experimental: {
-      viewTransition: true,
       dynamicIO: true,
       cacheLife: {
         photos: {
@@ -27,8 +26,7 @@ const nextConfig = {
     },
   ...(process.env.NODE_ENV !== "development" ? {devIndicators: false} : {}),
   env: {
-    slideshowTiming: process.env.SLIDESHOW_TIMING,
-    transition: process.env.TRANSITION
+    slideshowTiming: process.env.SLIDESHOW_TIMING
   },
 };
 
