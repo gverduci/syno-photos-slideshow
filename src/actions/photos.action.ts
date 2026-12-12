@@ -12,6 +12,8 @@ import {
 } from "./synologyApi";
 import { revalidateTag } from "next/cache";
 import { unstable_cacheLife as cacheLife, unstable_cacheTag as cacheTag } from 'next/cache'
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import path from "node:path";
 
 export type Photo = {
   id?: number;
@@ -21,9 +23,69 @@ export type Photo = {
   rating?: number;
 };
 
+const PHOTO_FALLBACK_PATH = path.join(process.cwd(), ".next", "cache", "photos-fallback.json");
+
+function isPhotoArray(value: unknown): value is Photo[] {
+  return Array.isArray(value) && value.every((photo) =>
+    typeof photo === "object" &&
+    photo !== null &&
+    typeof (photo as Photo).cache_key === "string" &&
+    typeof (photo as Photo).name === "string" &&
+    typeof (photo as Photo).time === "number"
+  );
+}
+
+async function loadDiskPhotoFallback(): Promise<Photo[] | undefined> {
+  if (process.env.NODE_ENV === "test") {
+    return undefined;
+  }
+
+  try {
+    const value = JSON.parse(await readFile(PHOTO_FALLBACK_PATH, "utf8")) as unknown;
+    if (!isPhotoArray(value) || value.length === 0) {
+      return undefined;
+    }
+
+    globalThis.photos = value;
+    return value;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+      getLogger().warn(`Unable to read photo disk fallback: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    return undefined;
+  }
+}
+
+async function saveDiskPhotoFallback(photos: Photo[]): Promise<void> {
+  if (process.env.NODE_ENV === "test") {
+    return;
+  }
+
+  try {
+    await mkdir(path.dirname(PHOTO_FALLBACK_PATH), { recursive: true });
+    const temporaryPath = `${PHOTO_FALLBACK_PATH}.${process.pid}.tmp`;
+    await writeFile(temporaryPath, JSON.stringify(photos), "utf8");
+    await rename(temporaryPath, PHOTO_FALLBACK_PATH);
+  } catch (error) {
+    getLogger().warn(`Unable to save photo disk fallback: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+async function getPhotoFallback(): Promise<{ photos: Photo[]; source: "memory" | "disk" } | undefined> {
+  if (globalThis.photos && globalThis.photos.length > 0) {
+    return { photos: globalThis.photos, source: "memory" };
+  }
+
+  const diskFallback = await loadDiskPhotoFallback();
+  if (diskFallback) {
+    return { photos: diskFallback, source: "disk" };
+  }
+
+  return undefined;
+}
+
 function getMultipleRandom<T>(arr: T[], num: number): T[] {
   const shuffled = [...arr].sort(() => 0.5 - Math.random());
-
   return shuffled.slice(0, num);
 }
 
@@ -122,7 +184,7 @@ export async function photosSharedAlbum(
     config
   );
   const photos: Photo[] = [];
-  items.data.list.forEach(async (item: Item) => {
+  for (const item of items.data.list) {
     photos.push({
       id: item.id,
       cache_key: item.additional.thumbnail.cache_key,
@@ -130,7 +192,7 @@ export async function photosSharedAlbum(
       time: item.time,
       rating: item.rating ?? item.additional?.rating ?? 0,
     });
-  });
+  }
   return photos;
 }
 
@@ -139,8 +201,6 @@ export async function revalidatePhotos(){
 }
 
 export async function getPhotos(token: string, sid: string): Promise<Photo[]> {
-  // const folders = await getFolders(1, "list_parents",auth.synotoken, auth.sid);
-  // const subFoldersgetLogger
   let photos: Photo[] = [];
   try {
     const config = getConfig();
@@ -168,26 +228,38 @@ export async function getPhotos(token: string, sid: string): Promise<Photo[]> {
         config.slideShow.minStars
       );
     }
+
     if (photos.length > 0) {
       globalThis.photos = photos;
-      getLogger().info(`#${photos.length}`);
-    } else if (globalThis.photos && globalThis.photos.length > 0) {
-      getLogger().warn(
-        `Fetched 0 photos; using in-memory fallback (${globalThis.photos.length} photos)`
-      );
-      return globalThis.photos;
-    } else {
-      getLogger().info(`#0`);
+      getLogger().info(`num: ${photos.length}`);
+      await saveDiskPhotoFallback(photos);
+      return photos;
     }
+
+    const fallback = await getPhotoFallback();
+    if (fallback) {
+      getLogger().warn(
+        fallback.source === "memory"
+          ? `Fetched 0 photos; using in-memory fallback (${fallback.photos.length} photos)`
+          : `Fetched 0 photos; using disk fallback (${fallback.photos.length} photos)`
+      );
+      return fallback.photos;
+    }
+
+    getLogger().info(`num: 0`);
   } catch (error) {
     const digest = error instanceof Error && 'digest' in error ? error.digest : 'N/A';
     const message = error instanceof Error ? error.message : String(error);
     getLogger().error(`Error fetching photos: ${message} - DIGEST: ${digest}`);
-    if (globalThis.photos && globalThis.photos.length > 0) {
+
+    const fallback = await getPhotoFallback();
+    if (fallback) {
       getLogger().warn(
-        `Error fetching photos; returning in-memory fallback (${globalThis.photos.length} photos)`
+        fallback.source === "memory"
+          ? `Error fetching photos; returning in-memory fallback (${fallback.photos.length} photos)`
+          : `Error fetching photos; returning disk fallback (${fallback.photos.length} photos)`
       );
-      return globalThis.photos;
+      return fallback.photos;
     }
   }
   return photos;

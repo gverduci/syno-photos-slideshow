@@ -7,6 +7,7 @@ const __dirname = path.dirname(__filename);
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  cacheMaxMemorySize: 25 * 1024 * 1024,
   outputFileTracingRoot: __dirname,
   turbopack: {
     root: __dirname,
