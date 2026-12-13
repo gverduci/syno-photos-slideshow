@@ -664,7 +664,7 @@ describe('photos.action.ts', () => {
       expect(globalThis.photos).toEqual(photos)
     })
 
-    it('should log photo count on success', async () => {
+    it('should log photo count and "from NAS" on success', async () => {
       const getConfigMock = require('@/utils/config').getConfig as jest.Mock
       const getFiltersMock = synologyApi.getFilters as jest.Mock
       const filterItemsWithThumbsMock = synologyApi.filterItemsWithThumbs as jest.Mock
@@ -673,9 +673,48 @@ describe('photos.action.ts', () => {
       getFiltersMock.mockResolvedValue(mockFilters)
       filterItemsWithThumbsMock.mockResolvedValue(mockItems)
 
+      const photos = await getPhotos('token123', 'sid456')
+
+      expect(mockLogger.info).toHaveBeenCalledWith(`num: ${photos.length} (from NAS)`)
+    })
+
+    it('should log "from cache" when returning in-memory fallback on error', async () => {
+      const cachedFallback: Photo[] = [
+        { cache_key: 'fallback_cache_1', name: 'cached.jpg', time: 1600000000 },
+      ]
+      globalThis.photos = cachedFallback
+
+      const getConfigMock = require('@/utils/config').getConfig as jest.Mock
+      getConfigMock.mockImplementation(() => {
+        throw new Error('Network error during fetch')
+      })
+
       await getPhotos('token123', 'sid456')
 
-      expect(mockLogger.info).toHaveBeenCalled()
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('from cache')
+      )
+    })
+
+    it('should log "from cache" when using in-memory fallback on 0 photos', async () => {
+      const cachedFallback: Photo[] = [
+        { cache_key: 'fallback_cache_2', name: 'cached2.jpg', time: 1600000000 },
+      ]
+      globalThis.photos = cachedFallback
+
+      const getConfigMock = require('@/utils/config').getConfig as jest.Mock
+      const getFiltersMock = synologyApi.getFilters as jest.Mock
+      const filterItemsWithThumbsMock = synologyApi.filterItemsWithThumbs as jest.Mock
+
+      getConfigMock.mockReturnValue(mockConfig)
+      getFiltersMock.mockResolvedValue(mockFilters)
+      filterItemsWithThumbsMock.mockResolvedValue({ data: { list: [] } })
+
+      await getPhotos('token123', 'sid456')
+
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('from cache')
+      )
     })
 
     it('should log error when fetch fails', async () => {

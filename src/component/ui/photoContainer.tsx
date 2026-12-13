@@ -8,11 +8,14 @@ type Props = {
     currentIndex: number;
   };
 
+let fetchCachedPhotosExecutions = 0;
+
 // Funzione separata che applica la cache globalmente (non parametrica)
 async function fetchCachedPhotos(): Promise<{ token: string; sid: string; photos: PhotoType[] }> {
   "use cache";
   cacheLife('photos');
   nextCacheTag('photos');
+  fetchCachedPhotosExecutions += 1;
   const { synotoken, sid } = await login();
   const token = synotoken;
   
@@ -41,16 +44,21 @@ async function fetchCachedPhotos(): Promise<{ token: string; sid: string; photos
 }
 
 async function getCachedPhotos(): Promise<{ token: string; sid: string; photos: PhotoType[] }> {
+  const executionsBefore = fetchCachedPhotosExecutions;
   try {
-    return await fetchCachedPhotos();
+    const result = await fetchCachedPhotos();
+    if (fetchCachedPhotosExecutions === executionsBefore) {
+      getLogger().info(`num: ${result.photos.length} (from cache)`);
+    }
+    return result;
   } catch (error) {
+    const fallbackPhotos = globalThis.photos || [];
+    const auth = globalThis.auth;
     getLogger().warn(
       `Cached photos fetch failed or returned empty: ${
         error instanceof Error ? error.message : String(error)
-      }. Using in-memory fallback if available.`
+      }. Using in-memory fallback (${fallbackPhotos.length} photos, from cache).`
     );
-    const fallbackPhotos = globalThis.photos || [];
-    const auth = globalThis.auth;
     return {
       token: auth?.synotoken || '',
       sid: auth?.sid || '',

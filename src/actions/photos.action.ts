@@ -92,6 +92,8 @@ function getMultipleRandom<T>(arr: T[], num: number): T[] {
 export const DEFAULT_QUERY_BATCH_SIZE = 1;
 export const DEFAULT_QUERY_BATCH_DELAY_MS = 500;
 
+let nasFetchCount = 0;
+
 export async function photosSamePeriod(
   token: string,
   sid: string,
@@ -104,6 +106,7 @@ export async function photosSamePeriod(
   "use cache";
   cacheLife('photos');
   cacheTag('photos');
+  nasFetchCount += 1;
   const config = getConfig();
   const now = new Date();
   now.setHours(0, 0, 0, 0);
@@ -173,6 +176,7 @@ export async function photosSharedAlbum(
   "use cache";
   cacheLife('photos');
   cacheTag('photos')
+  nasFetchCount += 1;
   const albums: Albums = await getSharedAlbum(token, sid, config);
   const album = albums.data.list.find(
     (a: Album) => a.passphrase === config.synology.passphraseSharedAlbum
@@ -204,6 +208,7 @@ export async function getPhotos(token: string, sid: string): Promise<Photo[]> {
   let photos: Photo[] = [];
   try {
     const config = getConfig();
+    const fetchCountBefore = nasFetchCount;
     if (config.synology.passphraseSharedAlbum) {
       photos = await photosSharedAlbum(token, sid, config);
     } else {
@@ -229,9 +234,12 @@ export async function getPhotos(token: string, sid: string): Promise<Photo[]> {
       );
     }
 
+    const fetchedFromNas = nasFetchCount > fetchCountBefore;
+
     if (photos.length > 0) {
       globalThis.photos = photos;
-      getLogger().info(`num: ${photos.length}`);
+      const sourceLabel = fetchedFromNas ? "from NAS" : "from cache";
+      getLogger().info(`num: ${photos.length} (${sourceLabel})`);
       await saveDiskPhotoFallback(photos);
       return photos;
     }
@@ -240,8 +248,8 @@ export async function getPhotos(token: string, sid: string): Promise<Photo[]> {
     if (fallback) {
       getLogger().warn(
         fallback.source === "memory"
-          ? `Fetched 0 photos; using in-memory fallback (${fallback.photos.length} photos)`
-          : `Fetched 0 photos; using disk fallback (${fallback.photos.length} photos)`
+          ? `Fetched 0 photos; using in-memory fallback (${fallback.photos.length} photos, from cache)`
+          : `Fetched 0 photos; using disk fallback (${fallback.photos.length} photos, from cache)`
       );
       return fallback.photos;
     }
@@ -256,8 +264,8 @@ export async function getPhotos(token: string, sid: string): Promise<Photo[]> {
     if (fallback) {
       getLogger().warn(
         fallback.source === "memory"
-          ? `Error fetching photos; returning in-memory fallback (${fallback.photos.length} photos)`
-          : `Error fetching photos; returning disk fallback (${fallback.photos.length} photos)`
+          ? `Error fetching photos; returning in-memory fallback (${fallback.photos.length} photos, from cache)`
+          : `Error fetching photos; returning disk fallback (${fallback.photos.length} photos, from cache)`
       );
       return fallback.photos;
     }
