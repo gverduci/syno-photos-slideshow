@@ -52,7 +52,10 @@ export const WeatherForecast = () => {
         const data = (await response.json()) as ForecastData;
         setForecast(data.forecast || []);
       } catch (error) {
-        logger.error({ error }, 'Failed to fetch weather forecast');
+        logger.error(
+          { error: error instanceof Error ? error.message : String(error) },
+          'Failed to fetch weather forecast',
+        );
         setForecast([]);
       }
     };

@@ -3,10 +3,24 @@ import login from '@/actions/synologyAuth';
 import { getPhotos, revalidatePhotos } from '@/actions/photos.action';
 import getLogger from '@/utils/logger';
 
+const REVALIDATION_COOLDOWN_MS = 5 * 60 * 1000;
+let lastRevalidationAt = 0;
+let revalidationInFlight: Promise<void> | null = null;
+
 export async function POST(_request?: Request) {
   const logger = getLogger();
   try {
-    await revalidatePhotos();
+    const now = Date.now();
+    const shouldCooldown = process.env.NODE_ENV !== 'test';
+    if (shouldCooldown && now - lastRevalidationAt < REVALIDATION_COOLDOWN_MS && revalidationInFlight) {
+      await revalidationInFlight;
+    } else {
+      revalidationInFlight = (async () => {
+        await revalidatePhotos();
+        lastRevalidationAt = Date.now();
+      })();
+      await revalidationInFlight;
+    }
     const { synotoken, sid } = await login();
     const photos = await getPhotos(synotoken, sid);
     logger.info('API /api/revalidate/photos SUCCESS');

@@ -89,8 +89,8 @@ function getMultipleRandom<T>(arr: T[], num: number): T[] {
   return shuffled.slice(0, num);
 }
 
-export const DEFAULT_QUERY_BATCH_SIZE = 3;
-export const DEFAULT_QUERY_BATCH_DELAY_MS = 150;
+export const DEFAULT_QUERY_BATCH_SIZE = 1;
+export const DEFAULT_QUERY_BATCH_DELAY_MS = 500;
 
 export async function photosSamePeriod(
   token: string,

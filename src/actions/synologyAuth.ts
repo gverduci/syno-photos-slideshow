@@ -20,8 +20,10 @@ export type SynologyLoginResponse = {
 const LOGIN_TIMEOUT_MS = 20000; // 20 seconds for NAS hard drive spin-up
 const MAX_LOGIN_RETRIES = 2; // Up to 2 retries (total 3 attempts)
 const RETRY_DELAY_MS = 1000;
+const LOGIN_FAILURE_COOLDOWN_MS = 60 * 1000;
 
 let inFlightLogin: Promise<LoginResponse> | null = null;
+let loginFailureUntil = 0;
 
 async function executeLoginAttempt(attempt: number, loginUrl: string): Promise<LoginResponse | null> {
   const controller = new AbortController();
@@ -81,6 +83,7 @@ export async function performLogin(): Promise<LoginResponse> {
     if (auth) {
       getLogger().info(`Synology login successful on attempt ${attempt}`);
       globalThis.auth = auth;
+      loginFailureUntil = 0;
       return auth;
     }
     if (attempt < totalAttempts) {
@@ -90,6 +93,7 @@ export async function performLogin(): Promise<LoginResponse> {
 
   getLogger().error(`All ${totalAttempts} Synology login attempts failed`);
   const failedAuth: LoginResponse = { cookie: "", synotoken: "", sid: "" };
+  loginFailureUntil = Date.now() + LOGIN_FAILURE_COOLDOWN_MS;
   globalThis.auth = failedAuth;
   return failedAuth;
 }
@@ -99,12 +103,19 @@ export async function performLogin(): Promise<LoginResponse> {
  * @param forceFresh if true, forces a new login to Synology and updates globalThis.auth
  */
 export async function login(forceFresh: boolean = false): Promise<LoginResponse> {
+  const now = Date.now();
   if (!forceFresh && globalThis.auth && globalThis.auth.sid) {
     return globalThis.auth;
   }
 
   if (inFlightLogin) {
     return inFlightLogin;
+  }
+
+  if (!forceFresh && now < loginFailureUntil) {
+    const remainingCooldown = Math.ceil((loginFailureUntil - now) / 1000);
+    getLogger().warn(`Login cooldown active. Please wait ${remainingCooldown} seconds.`);
+    return globalThis.auth ?? { cookie: "", synotoken: "", sid: "" };
   }
 
   inFlightLogin = performLogin().finally(() => {

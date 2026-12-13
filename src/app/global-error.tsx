@@ -16,7 +16,13 @@ export default function GlobalError({
 
   useEffect(() => {
     // Optionally log the error to an error reporting service
-    logger.error(error);
+    logger.error(
+      {
+        error: error.message,
+        digest: error.digest,
+      },
+      "Global application error",
+    );
   }, [error]);
 
   useEffect(() => {

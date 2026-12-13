@@ -36,7 +36,10 @@ export const PhotoRating = ({ photoId, initialRating = 0, nextIndex }: Props) =>
       }
     } catch (error) {
       setRating(previousRating);
-      logger.error({ error }, 'Failed to update photo rating');
+      logger.error(
+        { error: error instanceof Error ? error.message : String(error) },
+        'Failed to update photo rating',
+      );
     } finally {
       setSaving(false);
     }
